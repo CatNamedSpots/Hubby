@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Exercise the committed verifier without changing the caller's checkout.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+git archive HEAD | tar -x -C "$work"
+cd "$work"
+export CARGO_TARGET_DIR="$work/target"
+
+expect_failure() {
+    local label=$1 evidence=$2 status
+    shift 2
+    if "$@" >result.log 2>&1; then
+        echo "Unexpected success: $label" >&2
+        exit 1
+    else
+        status=$?
+    fi
+    if ! grep -Fq "$label" result.log || ! grep -Fq "$evidence" result.log; then
+        cat result.log >&2
+        echo "Unexpected failure: $label" >&2
+        exit 1
+    fi
+    printf 'Detected %s (exit %s): %s\n' "$label" "$status" "$evidence"
+}
+
+printf '0hub-core\n1unrelated\n1adapter\n2tauri\n' >graph
+expect_failure 'Forbidden desktop dependency' 'hub-core -> adapter -> tauri' \
+    awk -f scripts/check-core.awk graph
+
+cp src/App.svelte original
+sed -i 's/>Hubby</>Other</' src/App.svelte
+expect_failure 'FAILED: Component tests' 'Other' scripts/verify
+mv original src/App.svelte
+
+cp src-tauri/src/main.rs original
+sed -i 's/assert_eq!(status, ExitCode::FAILURE)/assert_eq!(status, ExitCode::SUCCESS)/' src-tauri/src/main.rs
+expect_failure 'FAILED: Rust workspace tests' "assertion \`left == right\` failed" scripts/verify
+mv original src-tauri/src/main.rs
+
+# First require a successful build, then reuse the same target without Vite.
+scripts/verify package
+mv dist missing-assets
+expect_failure 'FAILED: Package desktop application' 'Missing ../dist/index.html' scripts/verify package

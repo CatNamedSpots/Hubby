@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+step() {
+    local label=$1
+    shift
+    printf '\n==> %s\n' "$label"
+    "$@" || {
+        local status=$?
+        printf 'FAILED: %s (exit %s)\n' "$label" "$status" >&2
+        exit "$status"
+    }
+}
+
+boundary() {
+    cargo tree --locked -p hub-core --target all --edges normal,build,dev \
+        --prefix depth --format '{p}' --color never | awk -f scripts/check-core.awk
+}
+
+package() {
+    step 'Package desktop application' cargo build --locked -p hubby
+}
+
+case ${1:-check} in
+    setup)
+        step 'Fetch locked Rust dependencies' cargo fetch --locked
+        step 'Cache locked frontend dependencies' npm ci --no-audit --no-fund
+        exit 0 ;;
+    check|package) ;;
+    *) echo 'Usage: scripts/verify [setup|check|package]' >&2; exit 2 ;;
+esac
+
+export CARGO_NET_OFFLINE=true npm_config_offline=true
+if [[ ${1:-check} == package ]]; then
+    package
+    exit 0
+fi
+
+echo 'Graphical Kubuntu smoke test: NOT RUN (manual, see README)'
+step 'Rust formatting' cargo fmt --all --check
+step 'Core dependency isolation' boundary
+step 'Headless core tests' cargo test --locked -p hub-core
+step 'Locked frontend install' npm ci --offline --no-audit --no-fund
+step 'TypeScript and Svelte validation' npm run check
+step 'Component tests' npm test
+step 'Frontend production build' npm run build
+step 'Clippy' cargo clippy --locked --workspace --all-targets -- -D warnings
+step 'Rust workspace tests' cargo test --locked --workspace
+package
