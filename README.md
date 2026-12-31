@@ -35,3 +35,39 @@ cargo clippy --locked -p hub-core --all-targets -- -D warnings
 The graph should contain only `hub-core`. The library currently exports no API.
 The test command checks compilation and documentation tests until there are
 application behaviours to exercise. Keep the workspace `Cargo.lock` for 01.2.
+
+### Desktop shell
+
+On Kubuntu install the Rust toolchain above, Node.js with npm (tested with
+24.22.2 and 12.2.2), and the native build prerequisites.
+
+```sh
+sudo apt install build-essential pkg-config libwebkit2gtk-4.1-dev
+cargo fetch --locked
+npm ci
+```
+
+From a clean checkout, build the local page before compiling the host.
+These are the commands for 01.2 with `package-lock.json` and `Cargo.lock`.
+After initial setup use `npm ci --offline` to reinstall from cache and set
+`CARGO_NET_OFFLINE=true` to prevent registry access.
+
+```sh
+npm run check
+npm test
+npm run build
+cargo test --locked --workspace
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo build --locked -p hubby
+./target/debug/hubby
+```
+
+The host embeds `dist/index.html` and `dist/app.js`. Rebuild the frontend
+after editing it. No development server is needed. To check packaging in
+a disposable copy, move `dist` aside after building and repeat the Cargo
+build without running npm. It must fail with a missing asset message.
+
+For the Kubuntu check, disconnect networking after setup, launch the built
+executable in a desktop session, verify one window with the Hubby heading,
+close it and confirm the process exits successfully. Record the OS and
+result separately from headless tests.
