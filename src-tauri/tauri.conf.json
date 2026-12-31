@@ -1,0 +1,7 @@
+{
+  "productName": "Hubby",
+  "version": "0.1.0",
+  "identifier": "com.github.catnamedspots.hubby",
+  "build": { "frontendDist": "../dist" },
+  "app": { "windows": [] }
+}
