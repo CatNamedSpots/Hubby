@@ -2,7 +2,7 @@
 
 Stage 2 · Design baseline for review
 
-Use these contracts when designing interfaces, assigning issues and reviewing changes. Each issue should name the relevant contract IDs and turn their verification examples into acceptance tests or review checks. These are requirements for future work. No implementation has been verified.
+Use these contracts when designing interfaces, assigning issues and reviewing changes. Each issue should name the relevant contract IDs and turn their verification examples into acceptance tests or review checks. M01 establishes the foundation. Verify application guarantees issue by issue.
 
 ## Decisions and scope
 
