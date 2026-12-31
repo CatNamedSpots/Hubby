@@ -78,3 +78,36 @@ For the Kubuntu check, disconnect networking after setup, launch the built
 executable in a desktop session, verify one window with the Hubby heading,
 close it and confirm the process exits successfully. Record the OS and
 result separately from headless tests.
+
+## 01.2 verification
+
+Use Bash, awk, Git, the Linux prerequisites above, Rust 1.101.0 with
+rustfmt and Clippy, and Node 24.22.2 with npm. GitHub Actions uses the same
+two commands on Ubuntu 24.04 with read-only repository access.
+
+```sh
+scripts/verify setup
+scripts/verify
+```
+
+Setup needs registry access to populate the Cargo and npm caches. Verification
+uses offline package resolution, reinstalls `node_modules` from the lockfile,
+rebuilds `dist` and writes Cargo outputs to the target directory. It stops at
+the first failure, prints the step and returns a nonzero status. For C23,
+run the second command in each of two fresh checkouts with the same populated
+caches and separate empty target directories. No graphical session is needed.
+
+The core check reads Cargo's depth-prefixed package tree across all targets,
+including build and development edges. It reports the path from `hub-core` to
+the desktop host or a Tauri package. Run `scripts/negative-controls` after setup
+when changing failure handling. It tests committed HEAD in a temporary directory
+using an indirect Tauri fixture, a wrong heading, a failing Rust assertion and
+removed frontend assets. It rejects unexpected success and unrelated failures.
+Use `scripts/verify package` to repeat just the embedded application build
+without regenerating frontend assets.
+
+### Manual Kubuntu smoke test
+
+CI leaves this check **not run**. Follow the offline launch and close procedure
+above on Kubuntu and report the OS, window count, heading and exit status
+separately. If a desktop is unavailable, record the check as pending.
