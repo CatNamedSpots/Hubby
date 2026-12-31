@@ -6,6 +6,4 @@
 4. Test observable behaviour, including failure paths. Keep live provider tests separate. Record the exact commands and unavailable checks.
 5. Request independent review against the cited contracts. Link the GitHub issue and preserve its roadmap ID in the pull request.
 
-The first milestone establishes executable build and test commands. Until then, verify Markdown links, issue references and scope. Consult [AGENTS.md](AGENTS.md) for shared engineering conventions.
-
-See [M01 publication instructions](docs/issues/PUBLISH.md) for the duplicate checks and GitHub CLI commands.
+Use the [implementation and review prompts](docs/WORKFLOW.md) and [local GitHub drafts](docs/issues/GITHUB.md). Check [AGENTS.md](AGENTS.md) before assignment. Publication requires explicit authorization.
