@@ -4,3 +4,7 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
+
+[dependencies]
+thiserror = "2.0.28"
+tracing = { version = "0.1.45", default-features = false, features = ["std"] }
