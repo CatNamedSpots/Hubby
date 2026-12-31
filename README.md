@@ -42,7 +42,14 @@ On Kubuntu install the Rust toolchain above, Node.js with npm (tested with
 24.22.2 and 12.2.2), and the native build prerequisites.
 
 ```sh
-sudo apt install build-essential pkg-config libwebkit2gtk-4.1-dev
+sudo apt update
+sudo apt install -y \
+  build-essential \
+  pkg-config \
+  libglib2.0-dev \
+  libgtk-3-dev \
+  libwebkit2gtk-4.1-dev
+
 cargo fetch --locked
 npm ci
 ```
